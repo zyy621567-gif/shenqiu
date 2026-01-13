@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集团科创系统 - 研发项目管理平台</title>
+    <!-- 引入 Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入 FontAwesome 图标 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --accent-blue: #f0f7ff;
+            --text-dark: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+            --sidebar-bg: #2c3e50;
+            --sidebar-active: #34495e;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+            color: var(--text-dark);
+            font-size: 14px;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 顶部导航 --- */
+        .tech-navbar {
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            padding: 0 20px;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1030;
+            flex-shrink: 0;
+        }
+        
+        .brand-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- 主布局容器 --- */
+        .main-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* --- 左侧侧边栏 --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+
+        .sidebar-link {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 15px;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        .sidebar-link.active {
+            background-color: var(--sidebar-active);
+            color: #fff;
+            border-left-color: #3498db;
+            font-weight: 600;
+        }
+
+        /* --- 右侧内容区 --- */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f4f6f9;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 组件样式 --- */
+        .tech-card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            transition: box-shadow 0.2s;
+        }
+
+        .search-area { padding: 20px; }
+        .search-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px; }
+        .form-label-sm { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+        .form-control, .form-select { border-radius: 4px; border: 1px solid #ced4da; padding: 8px 12px; font-size: 13px; }
+        .form-control:focus, .form-select:focus { box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.15); border-color: var(--primary-blue); }
+
+        .stats-dashboard { display: flex; gap: 15px; margin-bottom: 15px; }
+        .stats-card {
+            flex: 1; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 16px;
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; position: relative;
+        }
+        .stats-card:hover { border-color: var(--primary-blue); background-color: var(--accent-blue); }
+        .stats-card.active { background-color: #e8f0fe; border-color: var(--primary-blue); box-shadow: 0 0 0 1px var(--primary-blue) inset; }
+        .stats-value { font-size: 20px; font-weight: 700; color: var(--text-dark); }
+        .stats-label { font-size: 12px; color: var(--text-secondary); }
+        .stats-card.active .stats-value { color: var(--primary-blue); }
+
+        .table-container { padding: 0; overflow: hidden; }
+        .table-responsive { padding: 0 20px 20px 20px; overflow-x: auto; min-height: 300px; }
+        .tech-table { width: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; }
+        .tech-table thead th {
+            background-color: #f8f9fa; color: #495057; font-weight: 600; padding: 12px; font-size: 13px;
+            border-bottom: 1px solid #c8c8c8; border-top: 1px solid var(--border-color);
+        }
+        .tech-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; color: #333; font-size: 13px; }
+        .tech-table tbody tr:hover { background-color: var(--accent-blue); }
+        .col-money { color: #212529 !important; font-family: "Consolas", monospace; }
+        .footer-summary td { background: #fcfcfc; font-weight: 600; color: #212529; border-top: 2px solid #dee2e6; padding: 12px; }
+
+        .offcanvas { width: 850px !important; box-shadow: -5px 0 25px rgba(0,0,0,0.08); }
+        .offcanvas-header { background: #fff; border-bottom: 1px solid var(--border-color); padding: 15px 25px; }
+        .offcanvas-title { font-weight: 700; color: var(--text-dark); font-size: 18px; }
+        .offcanvas-body { padding: 25px; background-color: #f9f9f9; }
+
+        .detail-header-card { background: #fff; border-radius: 6px; padding: 20px; margin-bottom: 20px; border-left: 4px solid var(--primary-blue); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .detail-section { background: #fff; border-radius: 6px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .detail-section-title { font-size: 15px; font-weight: 700; color: #2c3e50; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; }
+        .info-item label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; }
+        .info-item span { display: block; font-size: 14px; color: #333; font-weight: 500; word-break: break-all; }
+
+        .status-badge { padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: normal; }
+        .status-active { background-color: #e3f2fd; color: #0d47a1; }
+        .status-done { background-color: #e8f5e9; color: #1b5e20; }
+        .status-draft { background-color: #fff3cd; color: #856404; }
+        
+        .btn-tech-primary { background-color: var(--primary-blue); color: white; border: none; }
+        .btn-tech-primary:hover { background-color: #004494; color: white; }
+        .dropdown-menu-custom { padding: 10px; min-width: 220px; max-height: 300px; overflow-y: auto; }
+        .col-hidden { display: none !important; }
+        .toast-container { z-index: 1090; }
+        
+        /* 展开行子表样式 */
+        .sub-table th { background-color: #e9ecef !important; font-size: 12px; }
+        .sub-table td { font-size: 12px; }
+        .expand-row-container { background-color: #fff; padding: 15px; border-radius: 4px; border: 1px solid #dee2e6; }
+
+        /* 统计表专用 */
+        .stats-summary-card { background: #f8f9fa; font-weight: bold; border-top: 2px solid #333; }
+        .table-hover tbody tr:hover { background-color: #f1f3f5; }
+        .bg-stats-header { background: linear-gradient(45deg, #0056b3, #004494); color: white; }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="tech-navbar">
+    <div class="brand-logo">
+        <i class="fas fa-layer-group"></i>
+        <span>集团科创管理平台</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-secondary small"><i class="far fa-building me-1"></i> 中远海运科技股份有限公司</span>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-light text-dark dropdown-toggle border-0" type="button">
+                <i class="far fa-user-circle me-1"></i> 管理员
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- 主布局容器 -->
+<div class="main-wrapper">
+    <!-- 左侧导航 -->
+    <nav class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                <div class="sidebar-link active" onclick="switchTab('add', this)">
+                    <i class="fas fa-plus-square"></i>
+                    <span>研发项目添加</span>
+                </div>
+            </li>
+            <li>
+                <div class="sidebar-link" onclick="switchTab('query', this)">
+                    <i class="fas fa-search"></i>
+                    <span>科研项目查询</span>
+                </div>
+            </li>
+            <li>
+                <div class="sidebar-link" onclick="switchTab('stats', this)">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>研发项目统计</span>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 右侧内容区 -->
+    <main class="content-area">
+        
+        <!-- ================= 视图1：研发项目添加 ================= -->
+        <div id="view_add" class="view-section active">
+            <!-- 统计看板 -->
+            <div class="stats-dashboard">
+                <div class="stats-card border-primary" id="card_filled" onclick="filterByStat('filled')">
+                    <div>
+                        <div class="stats-label text-primary">上月已填报 (2026-02)</div>
+                        <div class="stats-value text-primary" id="stat_filled">0</div>
+                    </div>
+                    <i class="fas fa-check-circle stats-icon text-primary"></i>
+                </div>
+                <div class="stats-card border-danger" id="card_unfilled" onclick="filterByStat('unfilled')">
+                    <div>
+                        <div class="stats-label text-danger">上月未填报</div>
+                        <div class="stats-value text-danger" id="stat_unfilled">0</div>
+                    </div>
+                    <i class="fas fa-exclamation-circle stats-icon text-danger"></i>
+                </div>
+                <div class="stats-card border-secondary active" id="card_all" onclick="filterByStat('all')">
+                    <div>
+                        <div class="stats-label text-muted">项目总数</div>
+                        <div class="stats-value text-dark" id="stat_total">0</div>
+                    </div>
+                    <i class="fas fa-list stats-icon text-dark"></i>
+                </div>
+            </div>
+
+            <!-- 查询区域 -->
+            <div class="tech-card search-area">
+                <div class="search-row">
+                    <div>
+                        <label class="form-label-sm">关键词搜索</label>
+                        <input type="text" class="form-control" id="search_keyword" placeholder="项目名称/编号/序号">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">所属单位</label>
+                        <select class="form-select" id="search_dept">
+                            <option value="">全部</option>
+                            <option value="中远海运科技股份有限公司">中远海运科技股份有限公司</option>
+                            <option value="中远海运港口">中远海运港口</option>
+                            <option value="中远海运重工">中远海运重工</option>
+                            <option value="中远海运集运">中远海运集运</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">承研单位</label>
+                        <input type="text" class="form-control" id="search_undertaker" placeholder="单位名称">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">填报年月</label>
+                        <!-- 改为单选月份 -->
+                        <input type="month" class="form-control" id="search_report_date">
+                    </div>
+                </div>
+                <div class="search-row mb-0">
+                    <div>
+                        <label class="form-label-sm">项目状态</label>
+                        <select class="form-select" id="search_status">
+                            <option value="">全部</option>
+                            <option value="在研">在研</option>
+                            <option value="已验收">已验收</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">业务状态</label>
+                        <select class="form-select" id="search_biz_status">
+                            <option value="">全部</option>
+                            <option value="待提交">待提交</option>
+                            <option value="已提交">已提交</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">项目类型 (多选)</label>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle bg-white" type="button" id="searchTypeDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="border-color: #ced4da; color: #212529; font-size:13px; padding: 8px 12px;">
+                                选择类型...
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-custom" aria-labelledby="searchTypeDropdown">
+                                <li><div class="form-check"><input class="form-check-input search-type-checkbox" type="checkbox" value="数字智能" id="search_type_sz"><label class="form-check-label" for="search_type_sz">数字智能</label></div></li>
+                                <li><div class="form-check"><input class="form-check-input search-type-checkbox" type="checkbox" value="绿色低碳" id="search_type_ls"><label class="form-check-label" for="search_type_ls">绿色低碳</label></div></li>
+                                <li><div class="form-check"><input class="form-check-input search-type-checkbox" type="checkbox" value="科技兴安" id="search_type_kj"><label class="form-check-label" for="search_type_kj">科技兴安</label></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">牵头单位</label>
+                        <input type="text" class="form-control" id="search_lead_unit" placeholder="单位名称">
+                    </div>
+                </div>
+
+                <div class="collapse mt-3" id="advancedSearch">
+                    <div class="card card-body bg-light border-0 p-3">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label-sm">总预算范围 (万元)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="number" class="form-control" id="search_budget_min" placeholder="0">
+                                    <span class="input-group-text">-</span>
+                                    <input type="number" class="form-control" id="search_budget_max" placeholder="Max">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-9 text-end d-flex align-items-end justify-content-end">
+                                <button class="btn btn-sm btn-link text-muted text-decoration-none" onclick="resetSearch('add')">清除所有条件</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-end gap-2 justify-content-end mt-3">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#advancedSearch">
+                        高级筛选 <i class="fas fa-angle-down"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="resetSearch('add')">重置</button>
+                    <button class="btn btn-tech-primary" onclick="searchProjects()"><i class="fas fa-search me-1"></i> 查询</button>
+                </div>
+            </div>
+
+            <!-- 列表区域 -->
+            <div class="tech-card table-container">
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-sm btn-primary" onclick="openAddModal()">
+                            <i class="fas fa-plus me-1"></i> 新增项目
+                        </button>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary bg-white" onclick="openColumnSettings()" title="字段配置">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="tech-table">
+                        <thead id="projectListHead">
+                            <!-- JS动态生成 -->
+                        </thead>
+                        <tbody id="projectListBody">
+                            <!-- JS 动态渲染 -->
+                        </tbody>
+                        <tfoot id="projectListFoot">
+                            <!-- JS动态生成 -->
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                    <div>
+                        <button class="btn btn-sm btn-success" onclick="exportData()"><i class="fas fa-file-excel me-1"></i> 导出列表</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted small" id="pageInfo">共 0 条</span>
+                        <select class="form-select form-select-sm" style="width: auto;">
+                            <option>10条/页</option>
+                            <option>20条/页</option>
+                            <option>50条/页</option>
+                        </select>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item disabled"><a class="page-link" href="#">上一页</a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">下一页</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 视图2：科研项目查询 ================= -->
+        <div id="view_query" class="view-section">
+            <div class="tech-card p-4">
+                <h5 class="mb-4 text-primary"><i class="fas fa-search me-2"></i>科研项目综合查询</h5>
+                <!-- 复用查询条件区域 (ID前缀加 q_) -->
+                <div class="search-area p-0">
+                    <div class="search-row">
+                        <div><label class="form-label-sm">关键词搜索</label><input type="text" class="form-control" id="q_search_keyword" placeholder="项目名称/编号/序号"></div>
+                        <div><label class="form-label-sm">所属单位</label><select class="form-select" id="q_search_dept"><option value="">全部</option></select></div>
+                        <div><label class="form-label-sm">承研单位</label><input type="text" class="form-control" id="q_search_undertaker" placeholder="单位名称"></div>
+                        <div><label class="form-label-sm">填报年月</label><input type="month" class="form-control" id="q_search_report_date"></div>
+                    </div>
+                    <div class="search-row mb-0">
+                        <div><label class="form-label-sm">项目状态</label><select class="form-select" id="q_search_status"><option value="">全部</option><option value="在研">在研</option><option value="已验收">已验收</option></select></div>
+                        <div><label class="form-label-sm">业务状态</label><select class="form-select" id="q_search_biz_status"><option value="">全部</option><option value="待提交">待提交</option><option value="已提交">已提交</option></select></div>
+                        <div><label class="form-label-sm">项目类型</label><select class="form-select" id="q_search_type"><option value="">全部</option><option value="数字智能">数字智能</option><option value="绿色低碳">绿色低碳</option><option value="科技兴安">科技兴安</option></select></div>
+                         <div><label class="form-label-sm">牵头单位</label><input type="text" class="form-control" id="q_search_lead_unit" placeholder="单位名称"></div>
+                    </div>
+                    
+                    <div class="d-flex align-items-end gap-2 justify-content-end mt-3">
+                         <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#q_advancedSearch">
+                            高级筛选 <i class="fas fa-angle-down"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="resetSearch('query')">重置</button>
+                        <button class="btn btn-tech-primary" onclick="searchQueryProjects()"><i class="fas fa-search me-1"></i> 查询</button>
+                    </div>
+
+                    <div class="collapse mt-3" id="q_advancedSearch">
+                        <div class="card card-body bg-light border-0 p-3">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label-sm">总预算范围 (万元)</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" class="form-control" id="q_search_budget_min" placeholder="0">
+                                        <span class="input-group-text">-</span>
+                                        <input type="number" class="form-control" id="q_search_budget_max" placeholder="Max">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 列表 -->
+                <div class="table-responsive border rounded mt-3">
+                    <table class="tech-table">
+                        <thead id="queryListHead"></thead>
+                        <tbody id="queryListBody"></tbody>
+                        <tfoot id="queryListFoot"></tfoot>
+                    </table>
+                </div>
+                <div class="p-3 border-top text-end">
+                    <span class="text-muted small" id="queryPageInfo">共 0 条</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 视图3：研发项目统计 ================= -->
+        <div id="view_stats" class="view-section">
+            <div class="tech-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h5 class="mb-0 text-primary fw-bold"><i class="fas fa-chart-line me-2"></i>研发投入统计报表</h5>
+                    <span class="badge bg-light text-secondary border">实时计算</span>
+                </div>
+                
+                <div class="row g-3 align-items-end mb-4 bg-light p-4 rounded border">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small text-dark">统计单位查询</label>
+                        <select class="form-select" id="stats_company_select" onchange="renderStatsTable()">
+                            <option value="GROUP" class="fw-bold">中远海运集团 (汇总)</option>
+                            <option disabled>──────────</option>
+                            <!-- JS 填充二级公司 -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">统计时间</label>
+                        <input type="month" class="form-control" id="stats_month" value="2026-12" onchange="renderStatsTable()">
+                    </div>
+                    <div class="col-md-5 text-end">
+                        <button class="btn btn-success" onclick="exportStats()"><i class="fas fa-file-excel me-1"></i> 导出统计报表</button>
+                    </div>
+                </div>
+
+                <!-- 统计结果表格 -->
+                <div class="table-responsive border rounded bg-white shadow-sm">
+                    <table class="table table-bordered table-hover align-middle mb-0" id="stats_table">
+                        <thead class="table-light text-center">
+                            <!-- JS动态生成表头 -->
+                        </thead>
+                        <tbody id="stats_tbody">
+                            <!-- JS动态生成内容 -->
+                        </tbody>
+                        <tfoot class="table-light fw-bold stats-summary-card" id="stats_tfoot">
+                            <!-- JS动态生成合计 -->
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="mt-3 text-muted small">
+                    <i class="fas fa-info-circle me-1"></i> 备注：默认显示所选时间范围内的累计投入数据，包含人员费、资产费及相关业务费。
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ================= 模态框区域 ================= -->
+
+<!-- 右侧滑出：新增/修改项目 -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="addProjectCanvas">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="canvasTitle"><i class="fas fa-edit text-primary me-2"></i>新增研发项目</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="addForm" class="needs-validation" novalidate>
+            <!-- 隐藏域 -->
+            <input type="hidden" id="edit_mode_id" value="">
+            <input type="hidden" id="current_biz_status" value="">
+
+            <div class="form-section-title mt-0">基础信息</div>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label-sm">项目序号</label>
+                    <input type="text" class="form-control bg-light" id="input_project_id" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-sm">项目编号</label>
+                    <input type="text" class="form-control" id="input_project_code">
+                </div>
+                <div class="col-12">
+                    <label class="form-label-sm">项目名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="input_project_name" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label-sm">项目类型 (多选)</label>
+                    <div class="border rounded p-2 bg-white d-flex gap-3">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="type_sz" value="数字智能"><label class="form-check-label" for="type_sz">数字智能</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="type_ls" value="绿色低碳"><label class="form-check-label" for="type_ls">绿色低碳</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="type_kj" value="科技兴安"><label class="form-check-label" for="type_kj">科技兴安</label></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-sm">研究性质</label>
+                    <select class="form-select" id="input_research_type"><option>应用研究</option><option>基础研究</option></select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-sm">项目来源</label>
+                    <select class="form-select" id="input_proj_source"><option>集团</option><option>国家部委</option></select>
+                </div>
+            </div>
+
+            <div class="form-section-title">单位管理</div>
+            <div class="mb-3"><label class="form-label-sm">承研单位</label><input type="text" class="form-control bg-light" id="fixed_undertaker" value="中远海运科技股份有限公司" readonly></div>
+            <div class="mb-3"><label class="form-label-sm d-flex justify-content-between">参研单位 <button type="button" class="btn btn-sm btn-link py-0" onclick="addCoUnitInput()">添加</button></label><div id="coUnitContainer"></div></div>
+            <div class="mb-3"><label class="form-label-sm">牵头单位</label><select class="form-select" id="leadUnitSelect"></select></div>
+
+            <div class="form-section-title">周期与经费</div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label class="form-label-sm">开始时间</label><input type="date" class="form-control" id="start_date"></div>
+                <div class="col-md-6"><label class="form-label-sm">结束时间</label><input type="date" class="form-control" id="end_date"></div>
+                <div class="col-6"><label class="form-label-sm">项目总预算 (万元)</label><input type="number" class="form-control" id="total_budget_input"></div>
+                <div class="col-6"><label class="form-label-sm">年度预算 (万元)</label><input type="number" class="form-control" id="input_annual_budget"></div>
+            </div>
+
+            <div class="mb-3 p-3 bg-white border rounded shadow-sm">
+                <label class="form-label-sm fw-bold mb-3 text-primary">本期执行情况</label>
+                <div class="row g-3">
+                    <div class="col-4"><label class="form-label-sm text-muted">人员费</label><input type="number" class="form-control form-control-sm" id="input_personnel"></div>
+                    <div class="col-4"><label class="form-label-sm text-muted">资产性支出</label><input type="number" class="form-control form-control-sm" id="input_asset"></div>
+                    <div class="col-4"><label class="form-label-sm text-muted">相关业务费</label><input type="number" class="form-control form-control-sm" id="input_business"></div>
+                </div>
+            </div>
+
+            <div class="form-section-title">成果</div>
+            <div class="mb-3"><label class="form-label-sm">主要研究内容</label><textarea class="form-control" id="input_content" rows="3"></textarea></div>
+            <div class="mb-3"><label class="form-label-sm">已取得成果</label><textarea class="form-control" id="input_achievement" rows="3"></textarea></div>
+            <div class="mb-3"><label class="form-label-sm">资产情况</label><textarea class="form-control" id="input_asset_desc" rows="2"></textarea></div>
+            
+            <div class="d-flex gap-3 mt-5 mb-3" id="formButtons"></div>
+        </form>
+    </div>
+</div>
+
+<!-- 右侧滑出：详情 -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="detailCanvas">
+    <div class="offcanvas-header"><h5 class="offcanvas-title">项目档案</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+    <div class="offcanvas-body" id="detailBody" style="background-color: #f4f6f9;"></div>
+</div>
+
+<!-- 列设置模态框 -->
+<div class="modal fade" id="columnSettingsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">列配置</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="column-settings-grid" id="columnCheckboxes"></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="applyColumnSettings()">应用</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <i class="fas fa-bell text-primary me-2"></i>
+      <strong class="me-auto">系统通知</strong>
+      <small>刚刚</small>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body" id="toastMessageBody">
+      操作成功
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // --- 视图切换逻辑 ---
+    window.switchTab = function(viewName, navItem) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.getElementById(`view_${viewName}`).classList.add('active');
+        document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+        navItem.classList.add('active');
+        if(viewName === 'stats') renderStatsTable();
+    };
+
+    const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value : '';
+    const setVal = (id, val) => { if(document.getElementById(id)) document.getElementById(id).value = val; };
+
+    function showMessage(msg) { console.log(msg); }
+    function showToast(msg) {
+        const toastEl = document.getElementById('liveToast');
+        document.getElementById('toastMessageBody').innerText = msg;
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
+
+    let currentStatFilter = 'all';
+
+    // --- 核心数据 (4条) ---
+    let projects = [
+        {
+            id: 'JTCK000010', code: 'P-2024-001', name: '基于AI的船舶航行轨迹预测系统',
+            undertaker: '中远海运科技股份有限公司', dept: '中远海运科技股份有限公司', lead_unit: '中远海运科技股份有限公司', co_units: '集团总部',
+            type: '数字智能, 科技兴安', research_type: '应用研究', start_date: '2025-01-01', end_date: '2026-12-31', total_budget: 3500.00,
+            annual_budget_str: '2025#2000||2026#1500', update_time: '2026-02-05 10:00:00',
+            source: '集团底座',
+            latest_data: { budget_year: 2026, annual_budget: 1500.00, personnel: 50, asset: 100, business: 20, report_date: '2026-02', status: '在研', biz_status: '已提交' },
+            research_content: '研发一套基于深度学习的船舶轨迹预测算法，实现航线优化推荐。', 
+            achievement: '完成核心算法V1.0，申请专利2项。', 
+            asset_desc: '采购了2台高性能计算服务器用于模型训练。',
+            history: [
+                { report_date: '2026-01', budget_year: 2026, annual_budget: 1500, personnel: 20, asset: 50, business: 10, status: '在研', biz_status: '已提交' }
+            ]
+        },
+        {
+            id: 'JTCK000011', code: '', name: '绿色甲醇燃料动力适配研究',
+            undertaker: '中远海运科技股份有限公司', dept: '中远海运科技股份有限公司', lead_unit: '中远海运科技股份有限公司', co_units: '-',
+            type: '绿色低碳', research_type: '试验发展', start_date: '2025-06-01', end_date: '2027-05-31', total_budget: 5000.00,
+            annual_budget_str: '2025#1000||2026#2000', update_time: '2026-02-04 15:30:00',
+            source: '系统填报',
+            // 系统填报 + 待提交 = 显示删除按钮
+            latest_data: { budget_year: 2026, annual_budget: 2000.00, personnel: 100, asset: 200, business: 50, report_date: '2026-02', status: '在研', biz_status: '待提交' },
+            research_content: '针对甲醇燃料特性，研究船用发动机适配技术及燃料供应系统。', 
+            achievement: '完成样机测试台架搭建，进行首轮点火测试。', 
+            asset_desc: '无重大资产支出，主要为实验材料费。',
+            history: []
+        },
+        {
+            id: 'JTCK000012', code: 'P-2025-008', name: '港口自动化装卸安全监测系统',
+            undertaker: '广州远海自动码头有限公司', dept: '中远海运港口', lead_unit: '广州远海自动码头有限公司', co_units: '中远海运科技',
+            type: '科技兴安', research_type: '应用研究', start_date: '2025-03-01', end_date: '2026-02-28', total_budget: 1200.00,
+            annual_budget_str: '2025#800||2026#400', update_time: '2026-01-06 09:15:00',
+            source: '集团底座',
+            latest_data: { budget_year: 2026, annual_budget: 400.00, personnel: 50, asset: 100, business: 10, report_date: '2026-01', status: '已验收', biz_status: '已提交' },
+            research_content: '利用视觉识别技术实时监测港口装卸作业安全隐患。', 
+            achievement: '系统在广州港现场试点运行稳定，识别率达98%。', 
+            asset_desc: '购置高清监控摄像头20套及边缘计算盒子。',
+            history: []
+        },
+        {
+            id: 'JTCK000014', code: 'P-2025-099', name: '大型散货船节能装置研发',
+            undertaker: '大连中远海运重工', dept: '中远海运重工', lead_unit: '大连中远海运重工', co_units: '-',
+            type: '绿色低碳', research_type: '应用研究', start_date: '2025-01-01', end_date: '2026-06-30', total_budget: 2000.00,
+            source: '系统填报',
+            // 系统填报 + 已提交 = 无删除按钮
+            latest_data: { budget_year: 2026, annual_budget: 800.00, personnel: 80, asset: 200, business: 20, report_date: '2026-02', status: '在研', biz_status: '已提交' },
+            research_content: '设计新型高效螺旋桨及船体节能附体。', 
+            achievement: '水池模型试验完成，节能效果验证达到预期。', 
+            asset_desc: '-',
+            history: []
+        }
+    ];
+
+    let currentMaxId = 14;
+    let currentBudgetYear = 2026;
+
+    // --- 字段定义 ---
+    const columnDefinitions = [
+        { key: 'col-id', label: '项目序号', default: true, group: '基础' },
+        { key: 'col-code', label: '项目编号', default: false, group: '基础' },
+        { key: 'col-name', label: '项目名称', default: true, group: '基础' },
+        { key: 'col-undertaker', label: '承研单位', default: true, group: '单位' },
+        { key: 'col-dept', label: '所属单位', default: false, group: '单位' },
+        { key: 'col-lead-unit', label: '牵头单位', default: true, group: '单位' },
+        { key: 'col-co-units', label: '合作公司', default: false, group: '单位' },
+        { key: 'col-source', label: '项目来源', default: true, group: '基础' }, 
+        
+        { key: 'col-budget-year', label: '预算年度', default: true, group: '资金' },
+        { key: 'col-year-budget', label: '年度预算', default: true, group: '资金' },
+        { key: 'col-month-total', label: '当月支出合计', default: true, group: '资金' },
+        { key: 'col-personnel', label: '人员费', default: true, group: '资金详情' },
+        { key: 'col-asset', label: '资产费', default: true, group: '资金详情' },
+        { key: 'col-business', label: '业务费', default: true, group: '资金详情' },
+        { key: 'col-report-date', label: '填报年月', default: true, group: '资金' },
+
+        { key: 'col-type', label: '项目类别', default: true, group: '属性' },
+        { key: 'col-research-type', label: '研究性质', default: false, group: '属性' },
+        { key: 'col-start-date', label: '开始时间', default: false, group: '周期' },
+        { key: 'col-end-date', label: '结束时间', default: false, group: '周期' },
+        { key: 'col-budget', label: '总预算', default: true, group: '资金' },
+        
+        { key: 'col-content', label: '主要研究内容', default: false, group: '成果' },
+        { key: 'col-achievement', label: '已取得成果', default: false, group: '成果' },
+        { key: 'col-asset-desc', label: '资产情况', default: false, group: '成果' },
+
+        { key: 'col-status', label: '项目状态', default: true, group: '属性' }, 
+        { key: 'col-biz-status', label: '业务状态', default: true, group: '属性' }, 
+        { key: 'col-update-time', label: '更新时间', default: true, group: '系统' }, 
+        { key: 'col-remark', label: '备注', default: false, group: '其他' }
+    ];
+
+    let columnVisibility = {};
+    columnDefinitions.forEach(def => columnVisibility[def.key] = def.default);
+
+    // --- 组件懒加载变量 ---
+    let colModal, addModal, detailModal;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateStats(); 
+        searchProjects(); 
+        initSelectOptions();
+        initColumnSettingsModal();
+        
+        // 全选事件委托
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.id.startsWith('checkAll_')) {
+                const tableId = e.target.id.replace('checkAll_', '');
+                const checkboxes = document.querySelectorAll(`#${tableId}Body .project-checkbox`); // Scope to specific table body
+                checkboxes.forEach(cb => cb.checked = e.target.checked);
+            }
+        });
+    });
+
+    function initSelectOptions() {
+        const depts = [...new Set(projects.map(p => p.dept))];
+        const addSel = document.getElementById('search_dept');
+        const querySel = document.getElementById('q_search_dept');
+        const statsSel = document.getElementById('stats_company_select');
+        
+        const defaultOpt = '<option value="">全部</option>';
+        addSel.innerHTML = defaultOpt;
+        querySel.innerHTML = defaultOpt;
+        statsSel.innerHTML = '<option value="GROUP" class="fw-bold">中远海运集团 (汇总)</option><option disabled>──────────</option>';
+
+        depts.forEach(d => {
+            const opt = `<option value="${d}">${d}</option>`;
+            addSel.innerHTML += opt;
+            querySel.innerHTML += opt;
+            statsSel.innerHTML += opt;
+        });
+    }
+
+    // --- 统计 ---
+    function calculateStats() {
+        let filled = 0, unfilled = 0;
+        const currentMonth = "2026-02";
+        projects.forEach(p => {
+            const isFilled = p.latest_data.report_date === currentMonth;
+            isFilled ? filled++ : unfilled++;
+        });
+        if(document.getElementById('stat_filled')) document.getElementById('stat_filled').innerText = filled;
+        if(document.getElementById('stat_unfilled')) document.getElementById('stat_unfilled').innerText = unfilled;
+        if(document.getElementById('stat_total')) document.getElementById('stat_total').innerText = projects.length;
+    }
+
+    window.filterByStat = function(type) {
+        currentStatFilter = type;
+        document.querySelectorAll('.stats-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`card_${type}`).classList.add('active');
+        searchProjects();
+    };
+
+    // --- 搜索逻辑 (研发项目添加) ---
+    window.searchProjects = function() {
+        const keyword = getVal('search_keyword').trim().toLowerCase();
+        const dept = getVal('search_dept'); 
+        const undertaker = getVal('search_undertaker').trim().toLowerCase();
+        
+        const selectedTypes = Array.from(document.querySelectorAll('#searchTypeDropdown + .dropdown-menu .form-check-input:checked')).map(cb => cb.value);
+        
+        const status = getVal('search_status');
+        const bizStatus = getVal('search_biz_status'); 
+        const budgetMin = parseFloat(getVal('search_budget_min')) || 0;
+        const budgetMax = parseFloat(getVal('search_budget_max')) || Infinity;
+        const leadUnit = getVal('search_lead_unit').trim().toLowerCase();
+        const reportDate = getVal('search_report_date'); 
+        
+        const type = getVal('search_type');
+
+        const filtered = projects.filter(p => {
+            const d = p.latest_data;
+            const matchKeyword = !keyword || p.id.toLowerCase().includes(keyword) || p.name.toLowerCase().includes(keyword) || (p.code && p.code.toLowerCase().includes(keyword));
+            const matchDept = !dept || p.dept === dept;
+            const matchUndertaker = !undertaker || p.undertaker.toLowerCase().includes(undertaker);
+            const matchType = !type || p.type.includes(type);
+            const matchStatus = !status || d.status === status;
+            const matchBizStatus = !bizStatus || d.biz_status === bizStatus;
+            const matchBudget = p.total_budget >= budgetMin && p.total_budget <= budgetMax;
+            const matchLeadUnit = !leadUnit || p.lead_unit.toLowerCase().includes(leadUnit);
+            const matchDate = !reportDate || d.report_date === reportDate;
+            
+            // Stat filter
+            const currentMonth = "2026-02";
+            let matchStat = true;
+            if (currentStatFilter === 'filled') matchStat = (d.report_date === currentMonth);
+            else if (currentStatFilter === 'unfilled') matchStat = (d.report_date !== currentMonth);
+
+            return matchKeyword && matchDept && matchUndertaker && matchType && matchStatus && matchBizStatus && matchBudget && matchLeadUnit && matchDate && matchStat;
+        });
+
+        renderTable('projectList', filtered, true);
+    };
+
+    // --- 搜索逻辑 (科研项目查询 - 逻辑一致) ---
+    window.searchQueryProjects = function() {
+        const keyword = document.getElementById('q_search_keyword').value.toLowerCase();
+        const dept = document.getElementById('q_search_dept').value;
+        const undertaker = document.getElementById('q_search_undertaker').value.toLowerCase();
+        const reportDate = document.getElementById('q_search_report_date').value;
+        const status = document.getElementById('q_search_status').value;
+        const bizStatus = document.getElementById('q_search_biz_status').value;
+        const type = document.getElementById('q_search_type').value;
+        
+        const budgetMin = parseFloat(document.getElementById('q_search_budget_min').value) || 0;
+        const budgetMax = parseFloat(document.getElementById('q_search_budget_max').value) || Infinity;
+        const leadUnit = document.getElementById('q_search_lead_unit').value.toLowerCase();
+
+        const filtered = projects.filter(p => {
+            const d = p.latest_data;
+            const matchKw = !keyword || p.name.toLowerCase().includes(keyword) || p.id.toLowerCase().includes(keyword);
+            const matchDept = !dept || p.dept === dept;
+            const matchUndertaker = !undertaker || p.undertaker.toLowerCase().includes(undertaker);
+            const matchDate = !reportDate || d.report_date === reportDate;
+            const matchStatus = !status || d.status === status;
+            const matchBizStatus = !bizStatus || d.biz_status === bizStatus;
+            const matchType = !type || p.type.includes(type);
+            const matchBudget = p.total_budget >= budgetMin && p.total_budget <= budgetMax;
+            const matchLeadUnit = !leadUnit || p.lead_unit.toLowerCase().includes(leadUnit);
+            
+            return matchKw && matchDept && matchUndertaker && matchDate && matchStatus && matchBizStatus && matchType && matchBudget && matchLeadUnit;
+        });
+        renderTable('queryList', filtered, false);
+    };
+
+    // --- 删除逻辑 ---
+    window.deleteProject = function(id) {
+        if(confirm('确定要删除该项目吗？此操作不可恢复。')) {
+            projects = projects.filter(p => p.id !== id);
+            showToast('项目删除成功');
+            searchProjects();
+        }
+    };
+
+    function renderTable(tableIdPrefix, data, isEditable) {
+        const thead = document.getElementById(`${tableIdPrefix}Head`);
+        const tbody = document.getElementById(`${tableIdPrefix}Body`);
+        const tfoot = document.getElementById(`${tableIdPrefix}Foot`);
+        
+        let headerHtml = `<tr>
+            <th width="30" class="text-center"><input type="checkbox" class="form-check-input" id="checkAll_${tableIdPrefix}"></th>
+            <th width="40"></th> <!-- 展开图标列 -->
+        `;
+        columnDefinitions.forEach(col => {
+            headerHtml += `<th class="${col.key} ${columnVisibility[col.key]?'':'col-hidden'}">${col.label}</th>`;
+        });
+        headerHtml += `<th width="100">操作</th></tr>`;
+        thead.innerHTML = headerHtml;
+
+        tbody.innerHTML = '';
+        let sums = { budget:0, total:0, p:0, a:0, b:0 };
+
+        data.forEach(p => {
+            const d = p.latest_data;
+            const total = d.personnel + d.asset + d.business;
+            sums.budget += d.annual_budget; sums.total += total;
+            sums.p += d.personnel; sums.a += d.asset; sums.b += d.business;
+
+            let btns = `<button class="btn btn-sm btn-link text-primary py-0" onclick="showDetail('${p.id}')">详情</button>`;
+            
+            if (isEditable && p.source === '系统填报') {
+                btns += `<button class="btn btn-sm btn-link text-primary py-0" onclick="openEditModal('${p.id}')">修改</button>`;
+                if (d.biz_status === '待提交') {
+                    btns += `<button class="btn btn-sm btn-link text-danger py-0" onclick="deleteProject('${p.id}')">删除</button>`;
+                }
+            }
+
+            let rowHtml = `<tr>
+                <td><input type="checkbox" class="form-check-input project-checkbox" value="${p.id}"></td>
+                <td class="text-center" onclick="toggleRow('${p.id}')" style="cursor:pointer"><i class="fas fa-plus-circle text-primary" id="icon_${tableIdPrefix}_${p.id}"></i></td>
+            `;
+            
+            // 正常数据行
+            columnDefinitions.forEach(col => {
+                let val = '';
+                if(col.key === 'col-id') val = p.id;
+                else if(col.key === 'col-name') val = `<span class="fw-bold text-primary" style="cursor:pointer" onclick="toggleRow('${p.id}')">${p.name}</span>`; // 点击名称也可展开
+                else if(col.key === 'col-undertaker') val = p.undertaker;
+                else if(col.key === 'col-source') val = p.source;
+                else if(col.key === 'col-year-budget') val = d.annual_budget.toFixed(2);
+                else if(col.key === 'col-month-total') val = total.toFixed(2);
+                else if(col.key === 'col-personnel') val = d.personnel.toFixed(2);
+                else if(col.key === 'col-asset') val = d.asset.toFixed(2);
+                else if(col.key === 'col-business') val = d.business.toFixed(2);
+                else if(col.key === 'col-content') val = p.research_content ? (p.research_content.length > 8 ? p.research_content.substr(0,8)+'...' : p.research_content) : '-';
+                else if(col.key === 'col-achievement') val = p.achievement ? (p.achievement.length > 8 ? p.achievement.substr(0,8)+'...' : p.achievement) : '-';
+                else if(col.key === 'col-asset-desc') val = p.asset_desc ? (p.asset_desc.length > 8 ? p.asset_desc.substr(0,8)+'...' : p.asset_desc) : '-';
+                else if(col.key === 'col-status') val = d.status;
+                else if(col.key === 'col-biz-status') val = d.biz_status;
+                else if(col.key === 'col-lead-unit') val = p.lead_unit;
+                else if(col.key === 'col-dept') val = p.dept;
+                else if(col.key === 'col-type') val = p.type;
+                else if(col.key === 'col-budget') val = p.total_budget.toFixed(2);
+                else if(col.key === 'col-report-date') val = d.report_date;
+                else if(col.key === 'col-budget-year') val = d.budget_year;
+                
+                rowHtml += `<td class="${col.key} ${columnVisibility[col.key]?'':'col-hidden'}">${val}</td>`;
+            });
+            rowHtml += `<td>${btns}</td></tr>`;
+            tbody.innerHTML += rowHtml;
+
+            // 展开行 (历史记录) - 使用唯一ID防止冲突
+            const trExpand = document.createElement('tr');
+            trExpand.id = `expand_${tableIdPrefix}_${p.id}`; // Unique ID per table
+            trExpand.style.display = 'none';
+            trExpand.className = 'expand-row';
+            
+            let historyHtml = '';
+            if (p.history && p.history.length > 0) {
+                p.history.forEach((h, hIndex) => {
+                    const hTotal = h.personnel + h.asset + h.business;
+                    historyHtml += `<tr>
+                        <td>${h.report_date}</td>
+                        <td>${h.budget_year}</td>
+                        <td class="text-end">${h.annual_budget.toFixed(2)}</td>
+                        <td class="text-end fw-bold">${hTotal.toFixed(2)}</td>
+                        <td class="text-end">${h.personnel.toFixed(2)}</td>
+                        <td class="text-end">${h.asset.toFixed(2)}</td>
+                        <td class="text-end">${h.business.toFixed(2)}</td>
+                        <td>${h.status}</td>
+                        <td>${h.biz_status}</td>
+                        <td class="text-center"><button class="btn btn-sm btn-link py-0" onclick="showHistoryDetail('${p.id}', ${hIndex})">详情</button></td>
+                    </tr>`;
+                });
+            } else {
+                historyHtml = '<tr><td colspan="10" class="text-center text-muted">暂无历史填报记录</td></tr>';
+            }
+
+            trExpand.innerHTML = `
+                <td colspan="30" class="p-0 border-0">
+                    <div class="expand-row-container m-2">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-secondary me-2">历史版本</span>
+                            <small class="text-muted">显示该项目过往月份的填报快照</small>
+                        </div>
+                        <table class="table table-sm table-bordered mb-0 bg-white sub-table">
+                            <thead>
+                                <tr>
+                                    <th>填报年月</th><th>预算年度</th><th class="text-end">年度预算</th>
+                                    <th class="text-end">当月支出</th><th class="text-end">人员费</th>
+                                    <th class="text-end">资产费</th><th class="text-end">业务费</th>
+                                    <th>状态</th><th>业务状态</th>
+                                    <th class="text-center">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>${historyHtml}</tbody>
+                        </table>
+                    </div>
+                </td>`;
+            tbody.appendChild(trExpand);
+        });
+        
+        if(tfoot) {
+             let footHtml = `<tr><td></td><td></td>`;
+            columnDefinitions.forEach(col => {
+                let val = '';
+                if(col.key === 'col-name') val = '本页汇总：';
+                else if(col.key === 'col-year-budget') val = sums.budget.toFixed(2);
+                else if(col.key === 'col-month-total') val = sums.total.toFixed(2);
+                else if(col.key === 'col-personnel') val = sums.p.toFixed(2);
+                else if(col.key === 'col-asset') val = sums.a.toFixed(2);
+                else if(col.key === 'col-business') val = sums.b.toFixed(2);
+                footHtml += `<td class="${col.key} ${columnVisibility[col.key]?'':'col-hidden'} fw-bold">${val}</td>`;
+            });
+            footHtml += `<td></td></tr>`;
+            tfoot.innerHTML = footHtml;
+        }
+        
+        const pageInfoId = isEditable ? 'pageInfo' : 'queryPageInfo';
+        document.getElementById(pageInfoId).innerText = `共 ${data.length} 条`;
+    }
+
+    // Toggle Row Logic - Handles unique prefixes
+    window.toggleRow = function(id) {
+        // Determine which table we are in by checking existence
+        let prefix = 'projectList'; // default
+        // Simple heuristic: check if we are in query view
+        if(document.getElementById('view_query').classList.contains('active')) prefix = 'queryList';
+        
+        const rowId = `expand_${prefix}_${id}`;
+        const iconId = `icon_${prefix}_${id}`;
+        
+        const row = document.getElementById(rowId);
+        const icon = document.getElementById(iconId);
+        
+        if(row) {
+            if(row.style.display === 'none') {
+                row.style.display = 'table-row';
+                if(icon) { icon.classList.remove('fa-plus-circle', 'text-primary'); icon.classList.add('fa-minus-circle', 'text-danger'); }
+            } else {
+                row.style.display = 'none';
+                if(icon) { icon.classList.remove('fa-minus-circle', 'text-danger'); icon.classList.add('fa-plus-circle', 'text-primary'); }
+            }
+        }
+    };
+
+    // --- 统计模块 (核心逻辑) ---
+    window.renderStatsTable = function() {
+        const comp = document.getElementById('stats_company_select').value;
+        const tbody = document.getElementById('stats_tbody');
+        const tfoot = document.getElementById('stats_tfoot');
+        const thead = document.getElementById('stats_table').querySelector('thead');
+        
+        tbody.innerHTML = '';
+        let totalSum = { total:0, p:0, a:0, b:0 };
+
+        if (comp === 'GROUP') {
+            // 场景1：集团视角 (按公司汇总)
+            thead.innerHTML = `<tr><th class="bg-stats-header">序号</th><th class="bg-stats-header">所属单位</th><th class="bg-stats-header text-end">累计支出合计 (万元)</th><th class="bg-stats-header text-end">人员费 (万元)</th><th class="bg-stats-header text-end">资产费 (万元)</th><th class="bg-stats-header text-end">业务费 (万元)</th></tr>`;
+            
+            const allCompanies = [...new Set(projects.map(p => p.dept))];
+            
+            allCompanies.forEach((c, idx) => {
+                const subProjs = projects.filter(p => p.dept === c);
+                let subSum = { total:0, p:0, a:0, b:0 };
+                subProjs.forEach(p => {
+                    const d = p.latest_data;
+                    subSum.p += d.personnel; subSum.a += d.asset; subSum.b += d.business;
+                    subSum.total += (d.personnel + d.asset + d.business);
+                });
+                
+                totalSum.total += subSum.total; totalSum.p += subSum.p; totalSum.a += subSum.a; totalSum.b += subSum.b;
+
+                tbody.innerHTML += `<tr><td class="text-center">${idx+1}</td><td>${c}</td>
+                    <td class="text-end text-primary fw-bold">${subSum.total.toFixed(2)}</td>
+                    <td class="text-end">${subSum.p.toFixed(2)}</td>
+                    <td class="text-end">${subSum.a.toFixed(2)}</td>
+                    <td class="text-end">${subSum.b.toFixed(2)}</td></tr>`;
+            });
+            tfoot.innerHTML = `<tr><td colspan="2" class="text-center">集团总计</td>
+                <td class="text-end text-primary">${totalSum.total.toFixed(2)}</td>
+                <td class="text-end">${totalSum.p.toFixed(2)}</td><td class="text-end">${totalSum.a.toFixed(2)}</td><td class="text-end">${totalSum.b.toFixed(2)}</td></tr>`;
+
+        } else {
+            // 场景2：公司视角 (按项目)
+            thead.innerHTML = `<tr><th class="bg-stats-header">序号</th><th class="bg-stats-header">项目名称</th><th class="bg-stats-header text-end">累计支出合计 (万元)</th><th class="bg-stats-header text-end">人员费 (万元)</th><th class="bg-stats-header text-end">资产费 (万元)</th><th class="bg-stats-header text-end">业务费 (万元)</th></tr>`;
+            const subProjs = projects.filter(p => p.dept === comp);
+            
+            if(subProjs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted p-4">该单位暂无数据</td></tr>`;
+            } else {
+                subProjs.forEach((p, idx) => {
+                    const d = p.latest_data;
+                    const t = d.personnel + d.asset + d.business;
+                    totalSum.total += t; totalSum.p += d.personnel; totalSum.a += d.asset; totalSum.b += d.business;
+                    
+                    tbody.innerHTML += `<tr><td class="text-center">${idx+1}</td><td>${p.name}</td>
+                        <td class="text-end text-primary fw-bold">${t.toFixed(2)}</td>
+                        <td class="text-end">${d.personnel.toFixed(2)}</td>
+                        <td class="text-end">${d.asset.toFixed(2)}</td>
+                        <td class="text-end">${d.business.toFixed(2)}</td></tr>`;
+                });
+            }
+             tfoot.innerHTML = `<tr><td colspan="2" class="text-center">单位合计</td>
+                <td class="text-end text-primary">${totalSum.total.toFixed(2)}</td>
+                <td class="text-end">${totalSum.p.toFixed(2)}</td><td class="text-end">${totalSum.a.toFixed(2)}</td><td class="text-end">${totalSum.b.toFixed(2)}</td></tr>`;
+        }
+    };
+
+    function updateStats(mode, data) {
+        if(document.getElementById(`${mode}_stat_total`)) {
+            document.getElementById(`${mode}_stat_total`).innerText = data.length;
+            const filled = data.filter(p => p.latest_data.report_date === '2026-02').length;
+            document.getElementById(`${mode}_stat_filled`).innerText = filled;
+            document.getElementById(`${mode}_stat_unfilled`).innerText = data.length - filled;
+        }
+    }
+    
+    window.showDetail = function(id) {
+        const p = projects.find(i => i.id === id);
+        renderDetailContent(p);
+        if(!detailModal) detailModal = new bootstrap.Offcanvas(document.getElementById('detailCanvas'));
+        detailModal.show();
+    };
+
+    window.showHistoryDetail = function(id, hIndex) {
+        const p = projects.find(i => i.id === id);
+        if(p && p.history && p.history[hIndex]) {
+            const h = p.history[hIndex];
+            // Merge history data into main project data for display
+            const merged = { ...p, latest_data: { ...h } }; 
+            renderDetailContent(merged, true);
+            if(!detailModal) detailModal = new bootstrap.Offcanvas(document.getElementById('detailCanvas'));
+            detailModal.show();
+        }
+    }
+
+    function renderDetailContent(p, isHistory = false) {
+        const body = document.getElementById('detailBody');
+        const val = (v) => v || '-';
+        const d = p.latest_data;
+
+        body.innerHTML = `
+            <div class="detail-header-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1 fw-bold text-primary">${val(p.name)}</h5>
+                        ${isHistory ? '<span class="badge bg-warning text-dark mb-2">历史快照 (' + d.report_date + ')</span>' : ''}
+                    </div>
+                    <span class="badge ${d.status === '在研' ? 'bg-success' : 'bg-secondary'}">${val(d.status)}</span>
+                </div>
+                <div class="small text-muted">项目编号：${val(p.code)} | 内部序号：${p.id}</div>
+            </div>
+
+            <div class="detail-section">
+                <div class="detail-section-title"><i class="fas fa-info-circle me-2"></i>基础信息</div>
+                <div class="info-grid">
+                    <div class="info-item"><label>项目来源</label><span>${val(p.source)}</span></div>
+                    <div class="info-item"><label>项目类别</label><span>${val(p.type)}</span></div>
+                    <div class="info-item"><label>研究性质</label><span>${val(p.research_type)}</span></div>
+                    <div class="info-item"><label>业务状态</label><span>${val(d.biz_status)}</span></div>
+                    <div class="info-item"><label>开始时间</label><span>${val(p.start_date)}</span></div>
+                    <div class="info-item"><label>结束时间</label><span>${val(p.end_date)}</span></div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <div class="detail-section-title"><i class="fas fa-building me-2"></i>单位信息</div>
+                <div class="info-grid">
+                    <div class="info-item"><label>所属单位</label><span>${val(p.dept)}</span></div>
+                    <div class="info-item"><label>承研单位</label><span>${val(p.undertaker)}</span></div>
+                    <div class="info-item"><label>牵头单位</label><span>${val(p.lead_unit)}</span></div>
+                    <div class="info-item"><label>合作公司</label><span>${val(p.co_units)}</span></div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <div class="detail-section-title"><i class="fas fa-coins me-2"></i>经费与预算</div>
+                <div class="row text-center g-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded border">
+                            <div class="small text-muted mb-1">项目总预算</div>
+                            <h5 class="mb-0 fw-bold text-dark">${p.total_budget.toFixed(2)} <small class="fs-6 fw-normal">万元</small></h5>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded border">
+                            <div class="small text-muted mb-1">${d.budget_year}年预算</div>
+                            <h5 class="mb-0 fw-bold text-primary">${d.annual_budget.toFixed(2)} <small class="fs-6 fw-normal">万元</small></h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <h6 class="small fw-bold text-secondary mb-2">本期执行情况 (万元)</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered text-center mb-0">
+                            <thead class="table-light"><tr><th>人员费</th><th>资产费</th><th>业务费</th><th>合计</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td>${d.personnel.toFixed(2)}</td>
+                                    <td>${d.asset.toFixed(2)}</td>
+                                    <td>${d.business.toFixed(2)}</td>
+                                    <td class="fw-bold">${(d.personnel + d.asset + d.business).toFixed(2)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <div class="detail-section-title"><i class="fas fa-file-alt me-2"></i>内容与成果</div>
+                <div class="mb-3">
+                    <label class="small text-muted fw-bold">主要研究内容</label>
+                    <div class="p-2 bg-light rounded small mt-1">${val(p.research_content)}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted fw-bold">已取得成果</label>
+                    <div class="p-2 bg-light rounded small mt-1">${val(p.achievement)}</div>
+                </div>
+                <div>
+                    <label class="small text-muted fw-bold">资产情况</label>
+                    <div class="p-2 bg-light rounded small mt-1">${val(p.asset_desc)}</div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // --- 省略部分通用弹窗逻辑，直接复用 ---
+    window.openAddModal = function() { 
+        // Reset form
+        document.getElementById('addForm').reset();
+        document.getElementById('edit_mode_id').value = '';
+        document.getElementById('coUnitContainer').innerHTML = '';
+        updateLeadUnitSelect();
+        
+        if(!addModal) addModal = new bootstrap.Offcanvas(document.getElementById('addProjectCanvas')); 
+        addModal.show(); 
+    };
+    window.openEditModal = function(id) { 
+        const p = projects.find(i => i.id === id);
+        if(p) {
+            document.getElementById('edit_mode_id').value = id;
+            document.getElementById('input_project_code').value = p.code;
+            document.getElementById('input_project_id').value = p.id;
+            document.getElementById('input_project_name').value = p.name;
+            document.getElementById('input_annual_budget').value = p.latest_data.annual_budget;
+            document.getElementById('total_budget_input').value = p.total_budget;
+            document.getElementById('input_content').value = p.research_content || '';
+            document.getElementById('input_achievement').value = p.achievement || '';
+            document.getElementById('input_asset_desc').value = p.asset_desc || '';
+            
+            // Populate co-units
+            const coContainer = document.getElementById('coUnitContainer');
+            coContainer.innerHTML = '';
+            if(p.co_units && p.co_units !== '-') {
+                const units = p.co_units.split(','); // Assuming comma separated
+                units.forEach(u => {
+                    if(u.trim()) {
+                        const d = document.createElement('div');
+                        d.className = 'input-group mb-2';
+                        d.innerHTML = `<input type="text" class="form-control form-control-sm" placeholder="合作公司" value="${u.trim()}" oninput="updateLeadUnitSelect()"><button class="btn btn-outline-danger btn-sm" onclick="this.parentElement.remove();updateLeadUnitSelect()"><i class="fas fa-times"></i></button>`;
+                        coContainer.appendChild(d);
+                    }
+                });
+            }
+            updateLeadUnitSelect(); // Refresh dropdown
+        }
+        if(!addModal) addModal = new bootstrap.Offcanvas(document.getElementById('addProjectCanvas'));
+        addModal.show(); 
+    };
+    window.addCoUnitInput = function() {
+        const c = document.getElementById('coUnitContainer');
+        const d = document.createElement('div');
+        d.className = 'input-group mb-2';
+        d.innerHTML = `<input type="text" class="form-control form-control-sm" placeholder="合作公司" oninput="updateLeadUnitSelect()"><button class="btn btn-outline-danger btn-sm" onclick="this.parentElement.remove();updateLeadUnitSelect()"><i class="fas fa-times"></i></button>`;
+        c.appendChild(d);
+    };
+    window.updateLeadUnitSelect = function() {
+        const select = document.getElementById('leadUnitSelect');
+        const fixed = document.getElementById('fixed_undertaker').value;
+        const coUnits = Array.from(document.querySelectorAll('#coUnitContainer input')).map(i => i.value).filter(v => v.trim() !== '');
+        
+        let options = `<option value="${fixed}">${fixed}</option>`;
+        coUnits.forEach(u => {
+            options += `<option value="${u}">${u}</option>`;
+        });
+        select.innerHTML = options;
+    };
+    window.resetSearch = function(mode) { 
+        const prefix = mode === 'add' ? 'search' : 'q_search';
+        document.getElementById(`${prefix}_keyword`).value = '';
+        if(mode === 'add') searchProjects(); else searchQueryProjects();
+    };
+    function initColumnSettingsModal() {
+        const c = document.getElementById('columnCheckboxes');
+        c.innerHTML = '';
+        columnDefinitions.forEach(d => {
+            c.innerHTML += `<div class="form-check"><input class="form-check-input" type="checkbox" id="chk_${d.key}" ${d.default?'checked':''}><label class="form-check-label small" for="chk_${d.key}">${d.label}</label></div>`;
+        });
+    }
+    window.openColumnSettings = function() { if(!colModal) colModal = new bootstrap.Modal(document.getElementById('columnSettingsModal')); colModal.show(); };
+    window.applyColumnSettings = function() {
+        columnDefinitions.forEach(d => { if(document.getElementById(`chk_${d.key}`)) columnVisibility[d.key] = document.getElementById(`chk_${d.key}`).checked; });
+        searchProjects(); searchQueryProjects(); 
+        colModal.hide();
+    };
+    window.exportStats = function() { showToast('统计报表导出成功！'); };
+    window.exportData = function() { showToast('列表数据导出成功！'); };
+</script>
+
+</body>
+</html>
